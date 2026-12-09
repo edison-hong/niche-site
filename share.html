@@ -59,7 +59,8 @@
       if (city || credit) add(details, "p", [city, credit].filter(Boolean).join(" · "));
 
       let list;
-      for (const [field, value] of payload) {
+      const fields = [...payload];
+      for (const [index, [field, value]] of fields.entries()) {
         if (field === "section") {
           if (value) add(details, "h2", value);
           list = undefined;
@@ -69,7 +70,11 @@
           const item = add(list, "li", "");
           const link = add(item, "a", value);
           const url = new URL("https://www.google.com/maps/search/");
-          url.search = new URLSearchParams({ api: "1", query: [value, city].filter(Boolean).join(", ") });
+          const next = fields[index + 1];
+          const point = next?.[0] === "location" ? next[1] : "";
+          const query = /^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(point)
+            ? point : [value, city].filter(Boolean).join(", ");
+          url.search = new URLSearchParams({ api: "1", query });
           link.href = url.href;
         }
       }

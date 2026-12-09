@@ -8,29 +8,26 @@
   <meta property="og:title" content="Shared on Niche">
   <meta property="og:description" content="Open the profile, passport, or itinerary someone shared with you.">
   <title>Shared on Niche</title>
-  <style>
-    :root { color-scheme: light; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #182d22; background: #f5f7f1 }
-    body { max-width: 640px; margin: auto; padding: 24px 20px 56px }
-    a { color: #20563b; text-underline-offset: .2em }
-    header a { font-family: Georgia, serif; font-size: 30px; font-style: italic; font-weight: bold; text-decoration: none }
-    main { margin: 24px 0; padding: clamp(20px, 6vw, 42px); background: #fff; border: 1px solid #dbe5d7; border-radius: 24px; overflow-wrap: anywhere }
-    h1 { font-size: clamp(29px, 7vw, 43px); line-height: 1.08; letter-spacing: -.04em; margin: 0 0 16px }
-    h2 { font-size: 19px; margin: 24px 0 8px }
-    p { margin: 12px 0 }
-    li { padding: 4px 0 }
-    #kind { margin-top: 0; color: #3c604b; font-size: 14px; font-weight: 600 }
-    footer { font-size: 14px }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <header><a href="./">niche :)</a></header>
+  <header>
+    <a class="wordmark" href="./" aria-label="Niche home">niche :)</a>
+  </header>
   <main>
     <p id="kind" hidden></p>
     <h1 id="title">Shared on Niche</h1>
     <div id="details"><p>Open the complete link you received to see what was shared.</p></div>
     <noscript><p>Enable JavaScript to view the shared details.</p></noscript>
   </main>
-  <footer><a href="./">About Niche</a> · <a href="support.html">Support</a></footer>
+  <footer>
+    <nav aria-label="Site links">
+      <a href="./">About Niche</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </footer>
   <script>
     const payload = new URLSearchParams(window.location.hash.slice(1));
     const kind = document.getElementById("kind");

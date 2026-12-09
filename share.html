@@ -79,7 +79,7 @@
       if (!source) return;
       let url;
       try { url = new URL(source); } catch { return; }
-      const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be"];
+      const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be", "reddit.com", "redd.it"];
       if (url.protocol === "https:" && hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
         add(details, "a", "Open the original post").href = url.href;
       }

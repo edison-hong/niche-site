@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Shared on Niche">
+  <meta property="og:description" content="Open the profile, passport, or itinerary someone shared with you.">
+  <title>Shared on Niche</title>
+  <style>
+    :root { color-scheme: light; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #182d22; background: #f5f7f1 }
+    body { max-width: 640px; margin: auto; padding: 24px 20px 56px }
+    a { color: #20563b; text-underline-offset: .2em }
+    header a { font-family: Georgia, serif; font-size: 30px; font-style: italic; font-weight: bold; text-decoration: none }
+    main { margin: 24px 0; padding: clamp(20px, 6vw, 42px); background: #fff; border: 1px solid #dbe5d7; border-radius: 24px; overflow-wrap: anywhere }
+    h1 { font-size: clamp(29px, 7vw, 43px); line-height: 1.08; letter-spacing: -.04em; margin: 0 0 16px }
+    h2 { font-size: 19px; margin: 24px 0 8px }
+    p { margin: 12px 0 }
+    li { padding: 4px 0 }
+    #kind { margin-top: 0; color: #3c604b; font-size: 14px; font-weight: 600 }
+    footer { font-size: 14px }
+  </style>
+</head>
+<body>
+  <header><a href="./">niche :)</a></header>
+  <main>
+    <p id="kind" hidden></p>
+    <h1 id="title">Shared on Niche</h1>
+    <div id="details"><p>Open the complete link you received to see what was shared.</p></div>
+    <noscript><p>Enable JavaScript to view the shared details.</p></noscript>
+  </main>
+  <footer><a href="./">About Niche</a> · <a href="support.html">Support</a></footer>
+  <script>
+    const payload = new URLSearchParams(window.location.hash.slice(1));
+    const kind = document.getElementById("kind");
+    const title = document.getElementById("title");
+    const details = document.getElementById("details");
+
+    function add(parent, tag, content) {
+      const element = document.createElement(tag);
+      element.textContent = content;
+      parent.append(element);
+      return element;
+    }
+
+    function begin(label, heading) {
+      kind.textContent = label;
+      kind.hidden = false;
+      title.textContent = heading;
+      document.title = heading + " · Niche";
+      details.replaceChildren();
+    }
+
+    function renderItinerary() {
+      begin("Itinerary", payload.get("title") || "An itinerary");
+      const city = payload.get("city") || "";
+      const credit = payload.get("credit");
+      if (city || credit) add(details, "p", [city, credit].filter(Boolean).join(" · "));
+
+      let list;
+      for (const [field, value] of payload) {
+        if (field === "section") {
+          if (value) add(details, "h2", value);
+          list = undefined;
+        }
+        if (field === "stop" && value) {
+          if (!list) list = add(details, "ol", "");
+          const item = add(list, "li", "");
+          const link = add(item, "a", value);
+          const url = new URL("https://www.google.com/maps/search/");
+          url.search = new URLSearchParams({ api: "1", query: [value, city].filter(Boolean).join(", ") });
+          link.href = url.href;
+        }
+      }
+      const source = payload.get("source");
+      if (!source) return;
+      let url;
+      try { url = new URL(source); } catch { return; }
+      const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be"];
+      if (url.protocol === "https:" && hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
+        add(details, "a", "Open the original post").href = url.href;
+      }
+    }
+
+    switch (payload.get("kind")) {
+      case "profile": {
+        const handle = payload.get("handle") || "";
+        if (!/^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/.test(handle)) break;
+        begin("Profile", "@" + handle);
+        add(details, "p", "In Niche, open Find Friends and search for @" + handle + ".");
+        break;
+      }
+      case "passport": {
+        const stamps = payload.getAll("stamp").filter(Boolean);
+        begin("Passport", (payload.get("city") || "Niche") + " passport");
+        const count = stamps.length;
+        add(details, "p", count === 1 ? "1 neighborhood stamped" : count + " neighborhoods stamped");
+        if (count) {
+          const list = add(details, "ul", "");
+          for (const stamp of stamps) add(list, "li", stamp);
+        }
+        break;
+      }
+      case "itinerary":
+        renderItinerary();
+        break;
+    }
+  </script>
+</body>
+</html>

@@ -29,10 +29,14 @@
     </nav>
   </footer>
   <script>
-    const payload = new URLSearchParams(window.location.hash.slice(1));
     const kind = document.getElementById("kind");
     const title = document.getElementById("title");
     const details = document.getElementById("details");
+    const photoCredits = new Map([
+      ["oakland_cemetery", ["Oakland Cemetery", "Mike Schinkel", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", "https://commons.wikimedia.org/wiki/File:Oakland_Cemetery_and_Atlanta_Skyscrapers.jpg"]],
+      ["krog_street_tunnel", ["Krog Street Tunnel", "Lee Coursey", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", "https://commons.wikimedia.org/wiki/File:Krog_Street_Tunnel,_Atlanta.jpg"]],
+      ["krog_street_market", ["Krog Street Market", "LittleT889", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Krog_Street_Market.jpg"]],
+    ]);
 
     function add(parent, tag, content) {
       const element = document.createElement(tag);
@@ -49,8 +53,9 @@
       details.replaceChildren();
     }
 
-    function renderItinerary() {
+    function renderItinerary(payload) {
       begin("Itinerary", payload.get("title") || "An itinerary");
+      add(details, "a", "Open in Niche").href = "niche://share#" + payload.toString().replace(/\+/g, "%20");
       const city = payload.get("city") || "";
       const credit = payload.get("credit");
       if (city || credit) add(details, "p", [city, credit].filter(Boolean).join(" · "));
@@ -76,38 +81,72 @@
         }
       }
       const source = payload.get("source");
-      if (!source) return;
-      let url;
-      try { url = new URL(source); } catch { return; }
-      const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be", "reddit.com", "redd.it"];
-      if (url.protocol === "https:" && hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
-        add(details, "a", "Open the original post").href = url.href;
+      if (source) {
+        let url;
+        try { url = new URL(source); } catch { /* Leave malformed source links out. */ }
+        const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be", "reddit.com", "redd.it"];
+        if (url?.protocol === "https:" && hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
+          add(details, "a", "Open the original post").href = url.href;
+        }
+      }
+
+      const credits = [...new Set(payload.getAll("photo"))].map(id => photoCredits.get(id)).filter(Boolean);
+      if (credits.length) {
+        add(details, "h2", "Photo credits");
+        const photos = add(details, "ul", "");
+        for (const [name, author, license, licenseURL, photoURL] of credits) {
+          const item = add(photos, "li", "");
+          add(item, "a", name).href = photoURL;
+          item.append(` by ${author} · `);
+          add(item, "a", license).href = licenseURL;
+          item.append(" · cropped in the share card");
+        }
       }
     }
 
-    switch (payload.get("kind")) {
-      case "profile": {
-        const handle = payload.get("handle") || "";
-        if (!/^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/.test(handle)) break;
-        begin("Profile", "@" + handle);
-        add(details, "p", "In Niche, open Find Friends and search for @" + handle + ".");
-        break;
-      }
-      case "passport": {
-        const stamps = payload.getAll("stamp").filter(Boolean);
-        begin("Passport", (payload.get("city") || "Niche") + " passport");
-        const count = stamps.length;
-        add(details, "p", count === 1 ? "1 neighborhood stamped" : count + " neighborhoods stamped");
-        if (count) {
-          const list = add(details, "ul", "");
-          for (const stamp of stamps) add(list, "li", stamp);
+    function renderShare() {
+      const payload = new URLSearchParams(window.location.hash.slice(1));
+      switch (payload.get("kind")) {
+        case "invite": {
+          const code = payload.get("code") || "";
+          if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(code)) break;
+          begin("Invitation", "Come explore with me");
+          add(details, "a", "Accept in Niche").href = "niche://invite?code=" + encodeURIComponent(code);
+          add(details, "p", "After installing Niche, revisit this link or enter the code in Trips → Trip Collections.");
+          add(details, "p", code);
+          add(details, "a", "Get Niche").href = "https://apps.apple.com/app/id6833168910";
+          return;
         }
-        break;
+        case "profile": {
+          const handle = payload.get("handle") || "";
+          if (!/^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/.test(handle)) break;
+          begin("Profile", "@" + handle);
+          add(details, "p", "In Niche, open Find Friends and search for @" + handle + ".");
+          return;
+        }
+        case "passport": {
+          const stamps = payload.getAll("stamp").filter(Boolean);
+          begin("Passport", (payload.get("city") || "Niche") + " passport");
+          const count = stamps.length;
+          add(details, "p", count === 1 ? "1 neighborhood stamped" : count + " neighborhoods stamped");
+          if (count) {
+            const list = add(details, "ul", "");
+            for (const stamp of stamps) add(list, "li", stamp);
+          }
+          return;
+        }
+        case "itinerary":
+          renderItinerary(payload);
+          return;
       }
-      case "itinerary":
-        renderItinerary();
-        break;
+      kind.hidden = true;
+      title.textContent = document.title = "Shared on Niche";
+      details.replaceChildren();
+      add(details, "p", "Open the complete link you received to see what was shared.");
     }
+
+    renderShare();
+    window.addEventListener("hashchange", renderShare);
   </script>
 </body>
 </html>

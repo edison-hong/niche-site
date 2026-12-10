@@ -12,32 +12,34 @@
   </header>
   <main>
     <h1>Privacy Policy</h1>
-    <p class="muted">Effective November 10, 2026 · Operator: Edison Hong · Contact: eddyheng6@gmail.com</p>
+    <p class="muted">Effective December 10, 2026 · Operator: Edison Hong · Contact: eddyheng6@gmail.com</p>
     <p>Niche ("the app") helps you save places, plan days out, log trips and collect neighborhood stamps. This page explains what we collect, why, who sees it, and how you delete it.</p>
     <h2>What we collect</h2>
     <ul>
       <li><b>Account:</b> your Apple ID identifier (and the email Apple shares, which may be a private relay address) or the email you sign in with.</li>
-      <li><b>Profile:</b> nickname, home city, preferences from onboarding (vibes, budget, trip style), and an optional profile photo.</li>
+      <li><b>Profile:</b> display name, username, home city, onboarding preferences, and any bio, profile photo or social profile links you add. Other members can see the details shown on your profile.</li>
       <li><b>Your content:</b> places you save, trips you plan or log, notes, stamps, and photos you add to a trip. These sync to your account so they survive a new phone.</li>
+      <li><b>Sharing and invites:</b> when you post a plan for followers, they can see its title and stops. Anyone who receives a share link can open the details included in it. We track credited invite sign-ups and count itinerary saves, uses, and feedback when you take those actions.</li>
       <li><b>Contacts (only if you allow it):</b> the app turns the email addresses in your contacts into one-way hashes <i>on your phone</i> and sends only the hashes to see which belong to Niche members. We do not keep your contact list or the hashes you send. We store a one-way hash of your own email so friends can find you.</li>
-      <li><b>Location (only if you allow it):</b> used on your phone to center the map and show what is nearby. It is not stored on our servers.</li>
-      <li><b>Photo library (only if you allow it):</b> when you tap "Find my photos" while logging a trip, Niche looks at photos taken on the trip's day, on your phone, and reads where they were taken. Only photos you add to a trip are copied into your account.</li>
-      <li><b>Photos and videos you choose:</b> for photos added to a trip we read the location and time in the photo to suggest places. For videos you upload, speech and on-screen text are read on your phone.</li>
-      <li><b>Planner requests:</b> the text you type into the AI planner is sent to our server so it can search for places.</li>
+      <li><b>Location (only if you allow it):</b> used to center the map and show nearby places and distances.</li>
+      <li><b>Photo library (only if you allow it):</b> when you use photo suggestions on a trip, Niche checks the date and location of accessible photos on your phone. For place suggestions, photo coordinates may be sent through Supabase to Google Places. Only photos you add to a trip are copied into your account.</li>
+      <li><b>Planner and import requests:</b> the planner sends your query and relevant place or city details to our server. Link imports send the public post link or caption you provide so Niche can look up the places it mentions.</li>
       <li><b>Reports and blocks:</b> if you report or block someone, we store that so we can review it and hide them from you.</li>
       <li><b>Usage analytics (PostHog):</b> which features are used and basic device information, to improve the app.</li>
     </ul>
     <h2>Who we share it with</h2>
     <ul>
       <li><b>Supabase</b> hosts our database, sign-in and photo storage.</li>
-      <li><b>Apple</b> handles Sign in with Apple and subscriptions.</li>
-      <li><b>Google Places</b> looks up place names, hours and ratings, and <b>Anthropic (Claude)</b> helps write plans. We send only the planner text and place search needed, not your name or account.</li>
+      <li><b>Apple</b> provides Sign in with Apple, subscriptions, maps and some place searches.</li>
+      <li><b>Google Places</b> finds places, supplies details such as hours and photos, and matches coordinates to nearby places.</li>
+      <li><b>OpenAI</b> helps interpret planner requests and extract places from imported post content. <b>Anthropic</b> is an alternative provider when configured. These requests can include your planner text or the post content you import.</li>
+      <li><b>Apify</b> retrieves public TikTok and Instagram post details for links you import. Niche also uses public YouTube metadata for YouTube links.</li>
       <li><b>PostHog</b> receives analytics events.</li>
       <li>We do not sell your personal data and we do not show ads.</li>
     </ul>
     <h2>Your choices</h2>
     <ul>
-      <li>Turn off Location, Contacts, Photos or Speech Recognition for Niche in iOS Settings at any time.</li>
+      <li>Turn off Location, Contacts or Photos access for Niche in iOS Settings at any time.</li>
       <li><b>Delete your account:</b> Settings &gt; Account &gt; Delete account. This removes your profile, saved places, trips, photos, reports you made and your sign-in. We also revoke the Sign in with Apple connection.</li>
       <li>Cancel a subscription in Settings &gt; Apple Account &gt; Subscriptions.</li>
       <li>To ask what we hold about you, or to have it corrected, email eddyheng6@gmail.com. If you are in the EU, UK or California you may have additional rights, and we will honor them.</li>

@@ -32,12 +32,6 @@
     const kind = document.getElementById("kind");
     const title = document.getElementById("title");
     const details = document.getElementById("details");
-    const photoCredits = new Map([
-      ["oakland_cemetery", ["Oakland Cemetery", "Mike Schinkel", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", "https://commons.wikimedia.org/wiki/File:Oakland_Cemetery_and_Atlanta_Skyscrapers.jpg"]],
-      ["krog_street_tunnel", ["Krog Street Tunnel", "Lee Coursey", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", "https://commons.wikimedia.org/wiki/File:Krog_Street_Tunnel,_Atlanta.jpg"]],
-      ["krog_street_market", ["Krog Street Market", "LittleT889", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Krog_Street_Market.jpg"]],
-    ]);
-
     function add(parent, tag, content) {
       const element = document.createElement(tag);
       element.textContent = content;
@@ -54,54 +48,11 @@
     }
 
     function renderItinerary(payload) {
-      begin("Itinerary", payload.get("title") || "An itinerary");
+      begin("Itinerary", "Someone shared a plan with you");
+      add(details, "p", "Open Niche to see the route and save it to Trips.");
       add(details, "a", "Open in Niche").href = "niche://share#" + payload.toString().replace(/\+/g, "%20");
-      const city = payload.get("city") || "";
-      const credit = payload.get("credit");
-      if (city || credit) add(details, "p", [city, credit].filter(Boolean).join(" · "));
-
-      let list;
-      const fields = [...payload];
-      for (const [index, [field, value]] of fields.entries()) {
-        if (field === "section") {
-          if (value) add(details, "h2", value);
-          list = undefined;
-        }
-        if (field === "stop" && value) {
-          if (!list) list = add(details, "ol", "");
-          const item = add(list, "li", "");
-          const link = add(item, "a", value);
-          const url = new URL("https://www.google.com/maps/search/");
-          const next = fields[index + 1];
-          const point = next?.[0] === "location" ? next[1] : "";
-          const query = /^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(point)
-            ? point : [value, city].filter(Boolean).join(", ");
-          url.search = new URLSearchParams({ api: "1", query });
-          link.href = url.href;
-        }
-      }
-      const source = payload.get("source");
-      if (source) {
-        let url;
-        try { url = new URL(source); } catch { /* Leave malformed source links out. */ }
-        const hosts = ["tiktok.com", "instagram.com", "youtube.com", "youtu.be", "reddit.com", "redd.it"];
-        if (url?.protocol === "https:" && hosts.some(host => url.hostname === host || url.hostname.endsWith("." + host))) {
-          add(details, "a", "Open the original post").href = url.href;
-        }
-      }
-
-      const credits = [...new Set(payload.getAll("photo"))].map(id => photoCredits.get(id)).filter(Boolean);
-      if (credits.length) {
-        add(details, "h2", "Photo credits");
-        const photos = add(details, "ul", "");
-        for (const [name, author, license, licenseURL, photoURL] of credits) {
-          const item = add(photos, "li", "");
-          add(item, "a", name).href = photoURL;
-          item.append(` by ${author} · `);
-          add(item, "a", license).href = licenseURL;
-          item.append(" · cropped in the share card");
-        }
-      }
+      add(details, "a", "Get Niche").href = "https://apps.apple.com/app/id6833168910";
+      add(details, "p", "After installing, return to this link and tap Open in Niche.");
     }
 
     function renderShare() {

@@ -5,99 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta property="og:title" content="Shared on Niche">
-  <meta property="og:description" content="Open the profile, passport, or itinerary someone shared with you.">
-  <title>Shared on Niche</title>
+  <meta property="og:title" content="Niche">
+  <meta property="og:description" content="Get Niche for iPhone.">
+  <title>Get Niche</title>
   <link rel="stylesheet" href="site.css">
+  <noscript><meta http-equiv="refresh" content="0;url=https://apps.apple.com/app/id6833168910"></noscript>
 </head>
 <body>
-  <header>
-    <a class="wordmark" href="./" aria-label="Niche home">niche :)</a>
-  </header>
   <main>
-    <p id="kind" hidden></p>
-    <h1 id="title">Shared on Niche</h1>
-    <div id="details"><p>Open the complete link you received to see what was shared.</p></div>
-    <noscript><p>Enable JavaScript to view the shared details.</p></noscript>
+    <h1>Get Niche</h1>
+    <a id="app-store" href="https://apps.apple.com/app/id6833168910">Download on the App Store</a>
+    <a id="open-niche" hidden>Open in Niche</a>
   </main>
-  <footer>
-    <nav aria-label="Site links">
-      <a href="./">About Niche</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-      <a href="support.html">Support</a>
-    </nav>
-  </footer>
   <script>
-    const kind = document.getElementById("kind");
-    const title = document.getElementById("title");
-    const details = document.getElementById("details");
-    function add(parent, tag, content) {
-      const element = document.createElement(tag);
-      element.textContent = content;
-      parent.append(element);
-      return element;
+    const download = document.getElementById("app-store").href;
+    const hash = location.hash;
+    const payload = new URLSearchParams(hash.slice(1));
+    const type = payload.get("kind");
+    const code = payload.get("code") || "";
+    const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let destination;
+    if (isAppleMobile && type === "itinerary" && hash.length <= 40000 && payload.get("stop")) {
+      destination = "niche://share" + hash;
+    } else if (isAppleMobile && type === "invite" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(code)) {
+      destination = "niche://invite?code=" + encodeURIComponent(code);
     }
 
-    function begin(label, heading) {
-      kind.textContent = label;
-      kind.hidden = false;
-      title.textContent = heading;
-      document.title = heading + " · Niche";
-      details.replaceChildren();
+    if (destination) {
+      const open = document.getElementById("open-niche");
+      open.href = destination;
+      open.hidden = false;
+      let fallback;
+      const tryOpen = () => {
+        clearTimeout(fallback);
+        fallback = setTimeout(() => {
+          if (document.visibilityState === "visible") location.replace(download);
+        }, 1600);
+        location.href = destination;
+      };
+      open.addEventListener("click", event => {
+        event.preventDefault();
+        tryOpen();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(fallback);
+      });
+      tryOpen();
+    } else {
+      location.replace(download);
     }
-
-    function renderItinerary(payload) {
-      begin("Itinerary", "Someone shared a plan with you");
-      add(details, "p", "Open Niche to see the route and save it to Trips.");
-      add(details, "a", "Open in Niche").href = "niche://share#" + payload.toString().replace(/\+/g, "%20");
-      add(details, "a", "Get Niche").href = "https://apps.apple.com/app/id6833168910";
-      add(details, "p", "After installing, return to this link and tap Open in Niche.");
-    }
-
-    function renderShare() {
-      const payload = new URLSearchParams(window.location.hash.slice(1));
-      switch (payload.get("kind")) {
-        case "invite": {
-          const code = payload.get("code") || "";
-          if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(code)) break;
-          begin("Invitation", "Come explore with me");
-          add(details, "a", "Accept in Niche").href = "niche://invite?code=" + encodeURIComponent(code);
-          add(details, "p", "After installing Niche, revisit this link or enter the code in Trips → Trip Collections.");
-          add(details, "p", code);
-          add(details, "a", "Get Niche").href = "https://apps.apple.com/app/id6833168910";
-          return;
-        }
-        case "profile": {
-          const handle = payload.get("handle") || "";
-          if (!/^[a-z0-9][a-z0-9._]{1,22}[a-z0-9]$/.test(handle)) break;
-          begin("Profile", "@" + handle);
-          add(details, "p", "In Niche, open Find Friends and search for @" + handle + ".");
-          return;
-        }
-        case "passport": {
-          const stamps = payload.getAll("stamp").filter(Boolean);
-          begin("Passport", (payload.get("city") || "Niche") + " passport");
-          const count = stamps.length;
-          add(details, "p", count === 1 ? "1 neighborhood stamped" : count + " neighborhoods stamped");
-          if (count) {
-            const list = add(details, "ul", "");
-            for (const stamp of stamps) add(list, "li", stamp);
-          }
-          return;
-        }
-        case "itinerary":
-          renderItinerary(payload);
-          return;
-      }
-      kind.hidden = true;
-      title.textContent = document.title = "Shared on Niche";
-      details.replaceChildren();
-      add(details, "p", "Open the complete link you received to see what was shared.");
-    }
-
-    renderShare();
-    window.addEventListener("hashchange", renderShare);
   </script>
 </body>
 </html>

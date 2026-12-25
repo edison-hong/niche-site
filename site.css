@@ -1,6 +1,9 @@
+@font-face { font-family: "Alte"; src: url("fonts/AlteHaasGroteskRegular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alte"; src: url("fonts/AlteHaasGroteskBold.ttf"); font-weight: 700; font-display: swap; }
+
 :root {
   color-scheme: light;
-  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font: 17px/1.55 "Alte", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   color: #182d22;
   background: #f5f7f1;
 }
@@ -26,7 +29,7 @@ a:focus-visible {
 .wordmark {
   display: inline-block;
   color: #20563b;
-  font: italic bold 30px/1.25 Georgia, serif;
+  font: bold 30px/1.25 "Alte", sans-serif;
   text-decoration: none;
 }
 

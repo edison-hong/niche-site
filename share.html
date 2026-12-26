@@ -5,17 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta property="og:title" content="Niche">
-  <meta property="og:description" content="Get Niche for iPhone.">
-  <title>Get Niche</title>
+  <meta property="og:title" content="Someone shared a plan with you">
+  <meta property="og:description" content="Open it in Niche for iPhone.">
+  <meta name="apple-itunes-app" content="app-id=6833168910">
+  <title>Shared with you on Niche</title>
+  <link rel="icon" href="img/niche-logo.webp">
   <link rel="stylesheet" href="site.css">
+  <style>
+    body { min-height:100dvh; max-width:460px; display:flex; flex-direction:column; justify-content:center; padding:24px; background:#fff; }
+    main { margin:0; padding:0; border:0; border-radius:0; text-align:center; }
+    .pile { position:relative; height:250px; margin-bottom:26px; }
+    .pile .print { position:absolute; left:50%; top:18px; width:150px; height:196px; box-sizing:border-box; padding:9px 9px 30px; background:#fff; border-radius:5px; box-shadow:0 6px 18px #0003; }
+    .pile .print span { display:grid; place-items:center; height:100%; border-radius:3px; }
+    .pile .print img { width:76%; }
+    .pile .tape { position:absolute; left:50%; top:-2px; width:88px; transform:translateX(-50%) rotate(-6deg); }
+    .from { margin:0 0 6px; color:#20563b; }
+    h1 { margin-bottom:10px; }
+    .detail { margin:0 0 26px; color:#5d6b63; }
+    .button { display:block; padding:16px; border-radius:99px; background:#10432a; color:#fff; font-weight:700; text-decoration:none; }
+    .button.quiet { margin-top:10px; background:#eef2ee; color:#10432a; }
+    [hidden] { display:none; }
+  </style>
   <noscript><meta http-equiv="refresh" content="0;url=https://apps.apple.com/app/id6833168910"></noscript>
 </head>
 <body>
   <main>
-    <h1>Get Niche</h1>
-    <a id="app-store" href="https://apps.apple.com/app/id6833168910">Download on the App Store</a>
-    <a id="open-niche" hidden>Open in Niche</a>
+    <div class="pile" aria-hidden="true">
+      <div class="print" style="transform:translateX(-112%) rotate(-9deg)"><span style="background:#dcd2f3"><img src="img/icon_ramen.webp" alt=""></span></div>
+      <div class="print" style="transform:translateX(12%) rotate(8deg)"><span style="background:#fcdcc4"><img src="img/icon_tickets.webp" alt=""></span></div>
+      <div class="print" style="transform:translateX(-50%) rotate(-2deg)"><span style="background:#cfeed8"><img src="img/sticker_coffee.webp" alt=""></span></div>
+      <img class="tape" src="img/pp_tape.webp" alt="">
+    </div>
+    <p class="from" id="from">Shared with you</p>
+    <h1 id="title">Open it in Niche</h1>
+    <p class="detail" id="detail">Plans with friends live in the app.</p>
+    <a class="button" id="app-store" href="https://apps.apple.com/app/id6833168910">Get the app to see it</a>
+    <a class="button quiet" id="open-niche" hidden>I have Niche. Open it</a>
   </main>
   <script>
     const download = document.getElementById("app-store").href;
@@ -25,6 +50,20 @@
     const code = payload.get("code") || "";
     const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    // Names come from the link, so they are only ever set as plain text.
+    const words = (name, length) => (payload.get(name) || "").replace(/\s+/g, " ").trim().slice(0, length);
+    const sender = words("by", 40) || words("name", 40);
+    if (type === "itinerary") {
+      const stops = payload.getAll("stop").length;
+      document.getElementById("from").textContent = (sender || "A friend") + " shared this with you";
+      document.getElementById("title").textContent = words("title", 90) || "A plan for you";
+      if (stops) document.getElementById("detail").textContent = stops + (stops === 1 ? " stop" : " stops") + (words("city", 40) ? " in " + words("city", 40) : "");
+    } else if (type === "follow") {
+      document.getElementById("from").textContent = "You’re invited";
+      document.getElementById("title").textContent = "Join " + (sender || "a friend") + " on Niche";
+      document.getElementById("detail").textContent = "See the places they actually go.";
+      document.getElementById("app-store").textContent = "Get the app";
+    }
     let destination;
     if (isAppleMobile && type === "itinerary" && hash.length <= 40000 && payload.get("stop")) {
       destination = "niche://share" + hash;
